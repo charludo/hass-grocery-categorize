@@ -45,6 +45,7 @@ from .const import (
 from .core.classifier import DEFAULT_THRESHOLD
 from .shipped import language_with_data
 from .texts import async_texts
+from .yaml_config import DATA_YAML
 
 LOCAL_TODO_LIST_NAME = "todo_list_name"
 
@@ -168,12 +169,17 @@ class GroceryCategorizeConfigFlow(_ListChoice, ConfigFlow, domain=DOMAIN):
             with_shipped=bool(language_with_data(self.hass)),
         )
 
+    async def async_step_import(self, import_data: dict[str, Any]) -> ConfigFlowResult:
+        return self._finish(import_data)
+
     def _finish(self, settings: dict[str, Any]) -> ConfigFlowResult:
         return self.async_create_entry(title=TITLE, data={}, options=settings)
 
 
 class GroceryCategorizeOptionsFlow(_ListChoice, OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if self.hass.data[DATA_YAML].settings:
+            return self.async_abort(reason="managed_in_yaml")
         return await self._async_choose(
             "init",
             user_input,

@@ -4,6 +4,9 @@ TITLE = "Grocery Categorize"
 CONF_TODO_ENTITY = "todo_entity"
 CONF_THRESHOLD = "threshold"
 CONF_SHIPPED_DATA = "shipped_data"
+CONF_STORES = "stores"
+CONF_COLOR = "color"
+CONF_SECTIONS = "sections"
 
 DEFAULT_SHIPPED_DATA = True
 CREATE_LIST = "create_list"

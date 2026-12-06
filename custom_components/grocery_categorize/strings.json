@@ -57,7 +57,9 @@
       "list_exists": "A list with this name already exists.",
       "list_failed": "The list was created but couldn't be set up."
     },
-    "abort": {}
+    "abort": {
+      "managed_in_yaml": "These settings are set in your YAML configuration. Change them there."
+    }
   },
   "selector": {
     "texts": {

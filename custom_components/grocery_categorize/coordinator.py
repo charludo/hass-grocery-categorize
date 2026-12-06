@@ -21,6 +21,7 @@ from .core.classifier import DEFAULT_THRESHOLD, Classifier
 from .core.seed import Snapshot, merge
 from .shipped import LANGUAGES, language_with_data, load
 from .texts import async_texts
+from .yaml_config import YamlStore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,8 +35,11 @@ def grocery_store(hass: HomeAssistant) -> Store[dict[str, Any]]:
 class GroceryCoordinator(DataUpdateCoordinator[None]):
     config_entry: GroceryConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: GroceryConfigEntry) -> None:
+    def __init__(
+        self, hass: HomeAssistant, entry: GroceryConfigEntry, yaml_stores: list[YamlStore]
+    ) -> None:
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN)
+        self.yaml_stores = yaml_stores
         self.catalog = Catalog()
         self.snapshot: Snapshot | None = None
         self.classifier = Classifier(self.catalog)
