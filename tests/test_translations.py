@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from homeassistant.helpers.translation import async_get_translations
@@ -53,6 +54,45 @@ async def test_the_issue_texts_load(hass, language):
     await add_entry(hass)
     issues = await async_get_translations(hass, language, "issues", [DOMAIN])
     assert {key.split(".")[3] for key in issues} == {"yaml_unknown_section", "duplicate_store"}
+
+
+PYTHON_ONLY_TEXTS = {"create_list", "default_list_name", "fallback_section", "no_items", "not_at"}
+PANEL_TEXTS_BUILT_AT_RUNTIME = {
+    "sections",
+    "stores",
+    "rename",
+    "split",
+    "delete",
+    "to_sort",
+    "to_sort_hint",
+    "to_sort_empty",
+    "close_calls",
+    "close_calls_hint",
+    "close_calls_empty",
+    "results",
+    "no_results",
+    "close",
+}
+
+
+def panel_texts():
+    used = set(
+        re.findall(
+            r'\bt\("(\w+)"', (PACKAGE / "frontend" / "grocery-categorize-panel.js").read_text()
+        )
+    )
+    shipped = json.loads((PACKAGE / "strings.json").read_text())["selector"]["texts"]["options"]
+    return used | PANEL_TEXTS_BUILT_AT_RUNTIME, shipped.keys()
+
+
+def test_the_panel_only_asks_for_texts_that_exist():
+    used, shipped = panel_texts()
+    assert used <= shipped
+
+
+def test_every_shipped_text_is_used_by_the_panel_or_by_python():
+    used, shipped = panel_texts()
+    assert shipped - used == PYTHON_ONLY_TEXTS
 
 
 @pytest.mark.parametrize(
