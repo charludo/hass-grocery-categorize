@@ -111,8 +111,13 @@
         "in_store": "In diesem Markt",
         "elsewhere": "Anderswo",
         "yaml_badge": "In YAML definiert",
+        "print": "Drucken",
+        "print_again": "Erneut drucken",
+        "back_to_editor": "Zurück zum Editor",
+        "nothing_rendered": "Es wurde noch nichts aufbereitet.",
         "cancel": "Abbrechen",
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "print_empty": "Die Liste konnte nicht zum Drucken vorbereitet werden."
       }
     }
   },

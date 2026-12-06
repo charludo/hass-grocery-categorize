@@ -3,6 +3,9 @@ const TEXT = `component.${DOMAIN}.selector.texts.options.`;
 const ERROR = `component.${DOMAIN}.exceptions.`;
 const OPTIONS_URL = `/config/integrations/integration/${DOMAIN}`;
 const PRODUCTS = "products";
+// ha-markdown renders asynchronously: poll until it has content
+const PRINT_POLLS = 40;
+const PRINT_POLL_MS = 50;
 const ELEMENT_TIMEOUT_MS = 3000;
 const ELEMENTS = [
   "ha-top-app-bar-fixed",
@@ -24,7 +27,15 @@ const ELEMENTS = [
   "ha-chip-set",
   "ha-checkbox",
   "ha-sortable",
+  "ha-markdown",
 ];
+const PRINT_CSS = `
+  @page { margin: 12mm; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         font-size: 14pt; line-height: 1.4; color: #000; background: #fff; }
+  h3 { margin: 16pt 0 4pt 0; padding-bottom: 2pt; border-bottom: 1pt solid #000; font-size: 16pt; }
+  p { margin: 0; }
+`;
 const STYLE = `
   :host { --max-list: 40vh; display: block; min-height: 100vh; background: var(--primary-background-color);
           color: var(--primary-text-color); }
@@ -63,6 +74,7 @@ const STYLE = `
   .lists .products { padding: 8px; border: 1px dashed var(--divider-color); border-radius: 8px; }
   .error { padding: 12px 16px; border-radius: 8px; background: var(--error-color);
            color: var(--text-primary-color); }
+  .print { white-space: pre-wrap; padding: 16px; background: var(--card-background-color); }
   .pick { display: grid; gap: 4px; max-height: var(--max-list); overflow: auto; }
   .item { cursor: grab; }
   .item::part(base) { padding-inline-end: var(--ha-space-1); }
@@ -131,10 +143,12 @@ class GroceryCategorizePanel extends HTMLElement {
     this._open = new Set();
     this._query = "";
     this._tab = "sections";
+    this._print = null;
     this._narrow = false;
     this._todoState = undefined;
     this._dragItem = null;
     this._root = this.attachShadow({ mode: "open" });
+    this._onLocation = () => this._checkPrint();
     this._root.addEventListener(
       "drag-start",
       (ev) =>
@@ -168,7 +182,16 @@ class GroceryCategorizePanel extends HTMLElement {
     if (this._menu) this._menu.narrow = narrow;
   }
 
+  set route(_route) {
+    this._checkPrint();
+  }
+
+  connectedCallback() {
+    window.addEventListener("location-changed", this._onLocation);
+  }
+
   disconnectedCallback() {
+    window.removeEventListener("location-changed", this._onLocation);
     this._unsubscribe?.();
     this._unsubscribe = null;
     this._session = null;
@@ -254,6 +277,7 @@ class GroceryCategorizePanel extends HTMLElement {
     this._unsubscribe = unsubscribe;
     this._ready = true;
     this._render();
+    this._checkPrint();
   }
 
   _buildEditor() {
@@ -361,6 +385,7 @@ class GroceryCategorizePanel extends HTMLElement {
   }
 
   _layout(mode) {
+    if (mode === "print") return this._printView();
     if (mode === "empty") return [];
     return this._admin
       ? [
@@ -373,8 +398,8 @@ class GroceryCategorizePanel extends HTMLElement {
   }
 
   _render() {
-    const mode = this._state ? "editor" : "empty";
-    if (mode !== this._mode) {
+    const mode = this._print ? "print" : this._state ? "editor" : "empty";
+    if (mode === "print" || mode !== this._mode) {
       this._mode = mode;
       this._body.replaceChildren(this._errorBox, ...this._layout(mode));
     }
@@ -1236,6 +1261,9 @@ class GroceryCategorizePanel extends HTMLElement {
             .join(", "),
         ),
       ),
+      this._button(this.t("print"), () => this._startPrint(store.name), {
+        icon: "mdi:printer",
+      }),
       this._admin &&
         h(
           "span",
@@ -1338,6 +1366,98 @@ class GroceryCategorizePanel extends HTMLElement {
         return { fields: [icon, color, lists] };
       },
     });
+  }
+
+  _checkPrint() {
+    if (!this._ready) return;
+    const params = new URLSearchParams(location.search);
+    if (!params.has("print")) return;
+    history.replaceState(history.state, "", location.pathname);
+    this._startPrint(params.get("print") || null);
+  }
+
+  async _listing(store) {
+    if (!store) return this._state?.last ?? null;
+    const sent = await this._callWS({
+      type: "call_service",
+      domain: DOMAIN,
+      service: "render",
+      service_data: { store },
+      return_response: true,
+    });
+    return sent?.result.response ?? null;
+  }
+
+  async _startPrint(store) {
+    this._errorBox.hidden = true;
+    this._print = { store, listing: null };
+    this._render();
+    const listing = await this._listing(store);
+    if (!listing) {
+      if (this._errorBox.hidden) this._showError(this.t("nothing_rendered"));
+      this._print = null;
+      this._render();
+      return;
+    }
+    this._print = { store, listing };
+    this._render();
+    await this._printFrame();
+  }
+
+  _printView() {
+    const { listing } = this._print;
+    if (!listing) return [h("div", { class: "muted" }, "…")];
+    const markdown = defined("ha-markdown")
+      ? h("ha-markdown", { ".content": listing.markdown })
+      : h("pre", { class: "print" }, listing.markdown);
+    return [
+      h("ha-card", {}, markdown),
+      h(
+        "div",
+        { class: "row" },
+        this._button(this.t("print_again"), () => this._printFrame()),
+        this._button(this.t("back_to_editor"), () => {
+          this._print = null;
+          this._render();
+        }),
+      ),
+    ];
+  }
+
+  async _renderedHtml() {
+    const markdown = this._body.querySelector("ha-markdown, pre.print");
+    for (let attempt = 0; attempt < PRINT_POLLS; attempt++) {
+      const root = markdown.shadowRoot ?? markdown;
+      const source = root.querySelector("ha-markdown-element") ?? root;
+      if (source.innerHTML.trim()) {
+        const template = h("template");
+        template.innerHTML = source.innerHTML;
+        template.content
+          .querySelectorAll("style, link")
+          .forEach((node) => node.remove());
+        return template.innerHTML;
+      }
+      await sleep(PRINT_POLL_MS);
+    }
+    return "";
+  }
+
+  async _printFrame() {
+    const html = await this._renderedHtml();
+    if (!html) {
+      this._showError(this.t("print_empty"));
+      return;
+    }
+    this._root.querySelector("iframe")?.remove();
+    const frame = h("iframe", {
+      style: "position:fixed;width:0;height:0;border:0",
+      srcdoc: `<!doctype html><html><head><meta charset="utf-8"><style>${PRINT_CSS}</style></head><body>${html}</body></html>`,
+    });
+    frame.addEventListener("load", () => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    });
+    this._root.append(frame);
   }
 }
 

@@ -111,8 +111,13 @@
         "in_store": "In this store",
         "elsewhere": "Elsewhere",
         "yaml_badge": "Defined in YAML",
+        "print": "Print",
+        "print_again": "Print again",
+        "back_to_editor": "Back to the editor",
+        "nothing_rendered": "Nothing has been rendered yet.",
         "cancel": "Cancel",
-        "delete": "Delete"
+        "delete": "Delete",
+        "print_empty": "The list couldn't be prepared for printing."
       }
     }
   },
