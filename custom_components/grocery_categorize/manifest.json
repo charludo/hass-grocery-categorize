@@ -1,26 +1,16 @@
 {
   "domain": "grocery_categorize",
   "name": "Grocery Categorize",
-  "after_dependencies": [
-    "todo"
-  ],
-  "categories": [
-    "productivity_information.shopping_groceries"
-  ],
-  "codeowners": [
-    "@charludo"
-  ],
+  "after_dependencies": ["todo"],
+  "categories": ["productivity_information.shopping_groceries"],
+  "codeowners": ["@charludo"],
   "config_flow": true,
-  "dependencies": [
-    "websocket_api"
-  ],
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
   "documentation": "https://github.com/charludo/hass-grocery-categorize",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/charludo/hass-grocery-categorize/issues",
-  "requirements": [
-    "rapidfuzz==3.14.6"
-  ],
+  "requirements": ["rapidfuzz==3.14.6"],
   "single_config_entry": true,
   "version": "0.1.0"
 }

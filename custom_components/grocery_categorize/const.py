@@ -23,4 +23,7 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 5
 
 YAML_STORE_PREFIX = "yaml:"
+PANEL_URL_PATH = "grocery-categorize"
+PANEL_COMPONENT = "grocery-categorize-panel"
+PANEL_ICON = "mdi:cart-variant"
 REVIEW_CANDIDATES = 3
