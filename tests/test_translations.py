@@ -38,3 +38,10 @@ async def test_the_entity_name_loads(hass, language, name):
     await add_entry(hass)
     translations = await async_get_translations(hass, language, "entity", [DOMAIN])
     assert translations[f"component.{DOMAIN}.entity.sensor.shopping_list.name"] == name
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+async def test_the_issue_texts_load(hass, language):
+    await add_entry(hass)
+    issues = await async_get_translations(hass, language, "issues", [DOMAIN])
+    assert {key.split(".")[3] for key in issues} == {"yaml_unknown_section", "duplicate_store"}

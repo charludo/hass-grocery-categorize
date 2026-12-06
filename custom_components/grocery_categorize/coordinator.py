@@ -27,6 +27,7 @@ from .core.catalog import Store as CatalogStore
 from .core.classifier import DEFAULT_THRESHOLD, Classifier
 from .core.listing import ListingTexts, render
 from .core.seed import Snapshot, merge
+from .issues import DUPLICATE_STORE, YAML_UNKNOWN_SECTION, Issue, async_sync_issues
 from .shipped import LANGUAGES, language_with_data, load
 from .texts import async_texts
 from .yaml_config import YamlStore
@@ -226,6 +227,23 @@ class GroceryCoordinator(DataUpdateCoordinator[Last | None]):
         self.classifier = await self.hass.async_add_executor_job(
             Classifier, self.catalog, threshold
         )
+        self._sync_issues()
+
+    def _sync_issues(self) -> None:
+        wanted: dict[str, Issue] = {}
+        resolved = self._resolved_yaml_stores()
+        for store, unknown in resolved:
+            if unknown:
+                wanted[f"{YAML_UNKNOWN_SECTION}_{store.id}"] = Issue(
+                    YAML_UNKNOWN_SECTION, {"store": store.name, "sections": ", ".join(unknown)}
+                )
+        yaml_names = {name_key(store.name) for store, _ in resolved}
+        for store in self.catalog.stores:
+            if name_key(store.name) in yaml_names:
+                wanted[f"{DUPLICATE_STORE}_{store.id}"] = Issue(
+                    DUPLICATE_STORE, {"store": store.name}
+                )
+        async_sync_issues(self.hass, wanted)
 
     def _payload(self) -> dict[str, Any]:
         return {

@@ -104,5 +104,15 @@
         "name": "Shopping list"
       }
     }
+  },
+  "issues": {
+    "yaml_unknown_section": {
+      "title": "Unknown section in the YAML store {store}",
+      "description": "The store {store} in your YAML configuration lists sections that don't exist: {sections}. The store is shown without them. Add the sections or remove the names."
+    },
+    "duplicate_store": {
+      "title": "Two stores are named {store}",
+      "description": "A store named {store} exists in your YAML configuration and in the editor. The YAML one is used. Rename or delete the other one."
+    }
   }
 }

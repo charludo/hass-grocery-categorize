@@ -104,5 +104,15 @@
         "name": "Einkaufsliste"
       }
     }
+  },
+  "issues": {
+    "yaml_unknown_section": {
+      "title": "Unbekannte Abteilung im YAML-Markt {store}",
+      "description": "Der Markt {store} in deiner YAML-Konfiguration nennt Abteilungen, die es nicht gibt: {sections}. Der Markt wird ohne sie angezeigt. Lege die Abteilungen an oder entferne die Namen."
+    },
+    "duplicate_store": {
+      "title": "Zwei Märkte heißen {store}",
+      "description": "Ein Markt namens {store} existiert in deiner YAML-Konfiguration und im Editor. Der aus YAML wird verwendet. Benenne den anderen um oder lösche ihn."
+    }
   }
 }
