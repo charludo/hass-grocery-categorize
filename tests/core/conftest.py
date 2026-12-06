@@ -1,7 +1,22 @@
 import pytest
-import standin  # noqa: F401
+import standin
 
 from grocery_categorize.core.catalog import Catalog
+from grocery_categorize.core.seed import ShippedData, merge
+
+DE_JSON = standin.PACKAGE / "data" / "de.json"
+
+
+@pytest.fixture(scope="session")
+def shipped() -> ShippedData:
+    return ShippedData.load(DE_JSON)
+
+
+@pytest.fixture(scope="session")
+def de_catalog(shipped) -> Catalog:
+    catalog = Catalog.empty("Other")
+    merge(catalog, shipped, None)
+    return catalog
 
 
 @pytest.fixture
