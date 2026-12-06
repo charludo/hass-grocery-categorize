@@ -66,13 +66,36 @@
       "options": {
         "fallback_section": "Sonstiges",
         "create_list": "Neue Liste erstellen",
-        "default_list_name": "Einkaufsliste"
+        "default_list_name": "Einkaufsliste",
+        "no_items": "_Keine Einträge._",
+        "not_at": "*(Nicht in {store}: {sections})*"
       }
     }
   },
   "exceptions": {
     "unsupported_todo": {
       "message": "{entity_id} ist keine Local-To-do- oder Einkaufslisten-Entität."
+    },
+    "unknown_store": {
+      "message": "Einen Markt {store} gibt es nicht. Bekannte Märkte: {stores}."
+    },
+    "todo_unavailable": {
+      "message": "Die To-do-Liste {entity_id} ist nicht verfügbar."
+    },
+    "not_loaded": {
+      "message": "Grocery Categorize ist nicht eingerichtet."
+    }
+  },
+  "services": {
+    "render": {
+      "name": "Einkaufsliste aufbereiten",
+      "description": "Sortiert die To-do-Liste nach den Gängen eines Marktes und gibt sie als Markdown aus. Das Ergebnis erscheint auch im Einkaufslisten-Sensor.",
+      "fields": {
+        "store": {
+          "name": "Markt",
+          "description": "Der Name des Marktes, für den die Liste sortiert wird."
+        }
+      }
     }
   }
 }

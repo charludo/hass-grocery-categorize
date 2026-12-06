@@ -66,13 +66,36 @@
       "options": {
         "fallback_section": "Other",
         "create_list": "Create a new list",
-        "default_list_name": "Shopping list"
+        "default_list_name": "Shopping list",
+        "no_items": "_No items._",
+        "not_at": "*(Not at {store}: {sections})*"
       }
     }
   },
   "exceptions": {
     "unsupported_todo": {
       "message": "{entity_id} isn't a Local To-do or Shopping list entity."
+    },
+    "unknown_store": {
+      "message": "There's no store {store}. Known stores: {stores}."
+    },
+    "todo_unavailable": {
+      "message": "The to-do list {entity_id} isn't available."
+    },
+    "not_loaded": {
+      "message": "Grocery Categorize isn't set up."
+    }
+  },
+  "services": {
+    "render": {
+      "name": "Render shopping list",
+      "description": "Sorts the to-do list by the aisles of a store and renders it as markdown. The result also appears on the shopping list sensor.",
+      "fields": {
+        "store": {
+          "name": "Store",
+          "description": "The name of the store to sort the list for."
+        }
+      }
     }
   }
 }

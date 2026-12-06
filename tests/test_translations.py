@@ -1,0 +1,33 @@
+import json
+
+import pytest
+from homeassistant.helpers.translation import async_get_translations
+from shop import DOMAIN, PACKAGE, add_entry
+
+
+def keys(node, prefix=""):
+    if not isinstance(node, dict):
+        return {prefix}
+    return {key for name, child in node.items() for key in keys(child, f"{prefix}.{name}")}
+
+
+def test_german_has_every_text_english_has():
+    english = json.loads((PACKAGE / "strings.json").read_text())
+    german = json.loads((PACKAGE / "translations" / "de.json").read_text())
+    assert keys(german) == keys(english)
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+async def test_the_markdown_texts_and_errors_load(hass, language):
+    await add_entry(hass)
+    texts = await async_get_translations(hass, language, "selector", [DOMAIN])
+    assert {key.rsplit(".", 1)[1] for key in texts} == set(
+        json.loads((PACKAGE / "strings.json").read_text())["selector"]["texts"]["options"]
+    )
+    exceptions = await async_get_translations(hass, language, "exceptions", [DOMAIN])
+    assert {key.split(".")[3] for key in exceptions} == {
+        "unknown_store",
+        "todo_unavailable",
+        "not_loaded",
+        "unsupported_todo",
+    }

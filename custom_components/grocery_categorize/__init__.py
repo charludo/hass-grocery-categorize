@@ -8,6 +8,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_TODO_ENTITY, DOMAIN, SUPPORTED_TODO_PLATFORMS
 from .coordinator import GroceryConfigEntry, GroceryCoordinator, grocery_store
+from .services import async_setup_services
 from .yaml_config import CONFIG_SCHEMA, DATA_YAML, YamlConfig
 
 __all__ = ["CONFIG_SCHEMA"]
@@ -15,6 +16,7 @@ __all__ = ["CONFIG_SCHEMA"]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     yaml = hass.data[DATA_YAML] = YamlConfig.from_config(config.get(DOMAIN, {}))
+    async_setup_services(hass)
     if CONF_TODO_ENTITY in yaml.settings and not hass.config_entries.async_entries(DOMAIN):
         hass.async_create_task(
             hass.config_entries.flow.async_init(

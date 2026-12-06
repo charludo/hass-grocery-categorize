@@ -3,7 +3,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
-from shop import DOMAIN, LIST, add_entry, add_list, add_todo, module
+from shop import DOMAIN, LIST, add_entry, add_list, add_todo, module, render
 
 YAML = {"todo_entity": LIST, "threshold": 90, "shipped_data": False}
 
@@ -66,3 +66,10 @@ async def test_yaml_store_defaults(hass):
     conf = yaml_config.CONFIG_SCHEMA({DOMAIN: {"stores": [{"name": "A", "sections": "Obst"}]}})
     [store] = yaml_config.YamlConfig.from_config(conf[DOMAIN]).stores
     assert (store.icon, store.color, store.sections) == ("mdi:cart-outline", None, ["Obst"])
+
+
+async def test_yaml_stores_work_for_an_entry_made_in_the_ui(hass):
+    await add_list(hass, items=["Xylophon"])
+    await add_entry(hass, yaml={"stores": [{"name": "REWE", "sections": ["Other"]}]})
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+    assert "Xylophon" in (await render(hass, "REWE"))["markdown"]

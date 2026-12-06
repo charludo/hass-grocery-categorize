@@ -1,0 +1,7 @@
+render:
+  fields:
+    store:
+      required: true
+      example: "REWE"
+      selector:
+        text:
