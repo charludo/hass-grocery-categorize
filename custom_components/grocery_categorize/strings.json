@@ -1,0 +1,76 @@
+{
+  "title": "Grocery Categorize",
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "todo_entity": "To-do list",
+          "shipped_data": "Built-in products"
+        },
+        "data_description": {
+          "todo_entity": "The Local To-do or Shopping list to sort.",
+          "shipped_data": "Start with the products shipped for your language, and receive new ones with updates. Your own changes are never overwritten."
+        }
+      },
+      "new_list": {
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "The name of the new Local To-do list."
+        }
+      }
+    },
+    "error": {
+      "list_exists": "A list with this name already exists.",
+      "list_failed": "The list was created but couldn't be set up."
+    },
+    "abort": {
+      "single_instance_allowed": "Grocery Categorize is already set up.",
+      "already_configured": "Grocery Categorize is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "todo_entity": "To-do list",
+          "shipped_data": "Built-in products",
+          "threshold": "Match threshold"
+        },
+        "data_description": {
+          "todo_entity": "The Local To-do or Shopping list to sort.",
+          "shipped_data": "Start with the products shipped for your language, and receive new ones with updates. Your own changes are never overwritten.",
+          "threshold": "How similar an item must be to a product (50 to 100). Higher is stricter."
+        }
+      },
+      "new_list": {
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "The name of the new Local To-do list."
+        }
+      }
+    },
+    "error": {
+      "list_exists": "A list with this name already exists.",
+      "list_failed": "The list was created but couldn't be set up."
+    },
+    "abort": {}
+  },
+  "selector": {
+    "texts": {
+      "options": {
+        "fallback_section": "Other",
+        "create_list": "Create a new list",
+        "default_list_name": "Shopping list"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_todo": {
+      "message": "{entity_id} isn't a Local To-do or Shopping list entity."
+    }
+  }
+}

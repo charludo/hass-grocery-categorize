@@ -1,0 +1,76 @@
+{
+  "title": "Grocery Categorize",
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "todo_entity": "To-do-Liste",
+          "shipped_data": "Mitgelieferte Produkte"
+        },
+        "data_description": {
+          "todo_entity": "Die Local-To-do- oder Einkaufsliste, die sortiert wird.",
+          "shipped_data": "Mit den mitgelieferten Produkten deiner Sprache starten und neue mit Updates erhalten. Eigene Änderungen werden nie überschrieben."
+        }
+      },
+      "new_list": {
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Der Name der neuen Local-To-do-Liste."
+        }
+      }
+    },
+    "error": {
+      "list_exists": "Eine Liste mit diesem Namen existiert bereits.",
+      "list_failed": "Die Liste wurde angelegt, konnte aber nicht eingerichtet werden."
+    },
+    "abort": {
+      "single_instance_allowed": "Grocery Categorize ist bereits eingerichtet.",
+      "already_configured": "Grocery Categorize ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "todo_entity": "To-do-Liste",
+          "shipped_data": "Mitgelieferte Produkte",
+          "threshold": "Schwelle für Treffer"
+        },
+        "data_description": {
+          "todo_entity": "Die Local-To-do- oder Einkaufsliste, die sortiert wird.",
+          "shipped_data": "Mit den mitgelieferten Produkten deiner Sprache starten und neue mit Updates erhalten. Eigene Änderungen werden nie überschrieben.",
+          "threshold": "Wie ähnlich ein Eintrag einem Produkt sein muss (50 bis 100). Höher ist strenger."
+        }
+      },
+      "new_list": {
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Der Name der neuen Local-To-do-Liste."
+        }
+      }
+    },
+    "error": {
+      "list_exists": "Eine Liste mit diesem Namen existiert bereits.",
+      "list_failed": "Die Liste wurde angelegt, konnte aber nicht eingerichtet werden."
+    },
+    "abort": {}
+  },
+  "selector": {
+    "texts": {
+      "options": {
+        "fallback_section": "Sonstiges",
+        "create_list": "Neue Liste erstellen",
+        "default_list_name": "Einkaufsliste"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_todo": {
+      "message": "{entity_id} ist keine Local-To-do- oder Einkaufslisten-Entität."
+    }
+  }
+}
