@@ -18,6 +18,7 @@ from .const import (
     CONF_TODO_ENTITY,
     DEFAULT_SHIPPED_DATA,
     DOMAIN,
+    REVIEW_CANDIDATES,
     SAVE_DELAY,
     STORAGE_VERSION,
     YAML_STORE_PREFIX,
@@ -97,6 +98,7 @@ class GroceryCoordinator(DataUpdateCoordinator[Last | None]):
         self.catalog = Catalog()
         self.snapshot: Snapshot | None = None
         self.classifier = Classifier(self.catalog)
+        self.dismissed: set[str] = set()
         self._store = grocery_store(hass)
 
     async def async_load(self) -> None:
@@ -133,7 +135,44 @@ class GroceryCoordinator(DataUpdateCoordinator[Last | None]):
         self.async_update_listeners()
 
     async def async_render(self, store_name: str) -> dict[str, Any]:
+        self.dismissed.clear()
         return await self._async_render(store_name)
+
+    async def async_review(self) -> dict[str, Any]:
+        items = await self._async_items()
+        last_unknown = self.data.unknown if self.data else []
+        return await self.hass.async_add_executor_job(self._review, items, last_unknown)
+
+    def _review(self, items: list[str], last_unknown: list[str]) -> dict[str, Any]:
+        matches = self.classifier.classify([*items, *last_unknown])
+        current = {item.strip() for item in items}
+        unmatched = {
+            m.item: m for m in matches if m.product is None and m.item not in self.dismissed
+        }
+        return {
+            "unmatched": [
+                {
+                    "item": item,
+                    "score": match.score,
+                    "candidates": [
+                        {"product": c.product, "section": c.section, "score": c.score}
+                        for c in self.classifier.candidates(item, REVIEW_CANDIDATES)
+                    ],
+                }
+                for item, match in unmatched.items()
+            ],
+            "matched": [
+                {
+                    "item": m.item,
+                    "product": m.product,
+                    "section": m.section,
+                    "score": m.score,
+                    "close_call": self.classifier.is_close_call(m),
+                }
+                for m in matches
+                if m.product is not None and m.item in current
+            ],
+        }
 
     async def _async_render(self, store_name: str) -> dict[str, Any]:
         store = self._store_named(store_name)
@@ -163,6 +202,13 @@ class GroceryCoordinator(DataUpdateCoordinator[Last | None]):
             if name_key(store.name) == name_key(name):
                 return store
         raise self.unknown_store(name)
+
+    def add_alias(self, key: str, alias: str) -> None:
+        product = self.catalog.product(key)
+        if not self.classifier.is_exact(alias, product.key):
+            self.catalog.save_product(
+                product.key, [*product.aliases, alias], product.section, product.key
+            )
 
     def unknown_store(self, name: str) -> ServiceValidationError:
         return ServiceValidationError(

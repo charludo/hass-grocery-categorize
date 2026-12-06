@@ -84,6 +84,30 @@
     },
     "not_loaded": {
       "message": "Grocery Categorize isn't set up."
+    },
+    "duplicate_form": {
+      "message": "\"{form}\" is already a name of the product \"{product}\"."
+    },
+    "duplicate_name": {
+      "message": "There's already an entry named {name}."
+    },
+    "empty_name": {
+      "message": "A name can't be empty."
+    },
+    "fallback_section": {
+      "message": "The fallback section can't be deleted or split."
+    },
+    "no_products": {
+      "message": "Choose at least one product."
+    },
+    "unknown_section": {
+      "message": "There's no section {name}."
+    },
+    "unknown_product": {
+      "message": "There's no product {name}."
+    },
+    "yaml_store": {
+      "message": "This store is defined in your YAML configuration and can't be changed here."
     }
   },
   "services": {

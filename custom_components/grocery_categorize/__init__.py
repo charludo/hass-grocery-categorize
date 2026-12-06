@@ -11,6 +11,7 @@ from .const import CONF_TODO_ENTITY, DOMAIN, SUPPORTED_TODO_PLATFORMS
 from .coordinator import GroceryConfigEntry, GroceryCoordinator, grocery_store
 from .issues import async_sync_issues
 from .services import async_setup_services
+from .websocket import async_setup_websocket
 from .yaml_config import CONFIG_SCHEMA, DATA_YAML, YamlConfig
 
 __all__ = ["CONFIG_SCHEMA"]
@@ -21,6 +22,7 @@ PLATFORMS = [Platform.SENSOR]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     yaml = hass.data[DATA_YAML] = YamlConfig.from_config(config.get(DOMAIN, {}))
     async_setup_services(hass)
+    async_setup_websocket(hass)
     if CONF_TODO_ENTITY in yaml.settings and not hass.config_entries.async_entries(DOMAIN):
         hass.async_create_task(
             hass.config_entries.flow.async_init(

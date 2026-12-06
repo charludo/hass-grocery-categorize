@@ -84,6 +84,30 @@
     },
     "not_loaded": {
       "message": "Grocery Categorize ist nicht eingerichtet."
+    },
+    "duplicate_form": {
+      "message": "„{form}“ ist bereits eine Bezeichnung des Produkts „{product}“."
+    },
+    "duplicate_name": {
+      "message": "Es gibt bereits einen Eintrag namens {name}."
+    },
+    "empty_name": {
+      "message": "Ein Name darf nicht leer sein."
+    },
+    "fallback_section": {
+      "message": "Die Auffang-Abteilung kann nicht gelöscht oder geteilt werden."
+    },
+    "no_products": {
+      "message": "Wähle mindestens ein Produkt aus."
+    },
+    "unknown_section": {
+      "message": "Eine Abteilung {name} gibt es nicht."
+    },
+    "unknown_product": {
+      "message": "Ein Produkt {name} gibt es nicht."
+    },
+    "yaml_store": {
+      "message": "Dieser Markt ist in deiner YAML-Konfiguration definiert und kann hier nicht geändert werden."
     }
   },
   "services": {

@@ -30,6 +30,14 @@ async def test_the_markdown_texts_and_errors_load(hass, language):
         "todo_unavailable",
         "not_loaded",
         "unsupported_todo",
+        "duplicate_form",
+        "duplicate_name",
+        "empty_name",
+        "fallback_section",
+        "no_products",
+        "unknown_section",
+        "unknown_product",
+        "yaml_store",
     }
 
 
@@ -45,3 +53,17 @@ async def test_the_issue_texts_load(hass, language):
     await add_entry(hass)
     issues = await async_get_translations(hass, language, "issues", [DOMAIN])
     assert {key.split(".")[3] for key in issues} == {"yaml_unknown_section", "duplicate_store"}
+
+
+@pytest.mark.parametrize(
+    ("language", "message"),
+    [
+        ("en", '"frischer kurkuma" is already a name of the product "Kurkuma frisch".'),
+        ("de", "„frischer kurkuma“ ist bereits eine Bezeichnung des Produkts „Kurkuma frisch“."),
+    ],
+)
+async def test_the_duplicate_form_message_quotes_the_product(hass, language, message):
+    await add_entry(hass)
+    texts = await async_get_translations(hass, language, "exceptions", [DOMAIN])
+    template = texts[f"component.{DOMAIN}.exceptions.duplicate_form.message"]
+    assert template.format(form="frischer kurkuma", product="Kurkuma frisch") == message
