@@ -31,3 +31,10 @@ async def test_the_markdown_texts_and_errors_load(hass, language):
         "not_loaded",
         "unsupported_todo",
     }
+
+
+@pytest.mark.parametrize(("language", "name"), [("en", "Shopping list"), ("de", "Einkaufsliste")])
+async def test_the_entity_name_loads(hass, language, name):
+    await add_entry(hass)
+    translations = await async_get_translations(hass, language, "entity", [DOMAIN])
+    assert translations[f"component.{DOMAIN}.entity.sensor.shopping_list.name"] == name

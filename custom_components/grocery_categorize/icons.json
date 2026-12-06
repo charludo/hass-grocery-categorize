@@ -1,7 +1,10 @@
 {
-  "services": {
-    "render": {
-      "service": "mdi:cart-arrow-down"
+  "entity": {
+    "sensor": {
+      "shopping_list": { "default": "mdi:cart" }
     }
+  },
+  "services": {
+    "render": { "service": "mdi:cart-arrow-down" }
   }
 }

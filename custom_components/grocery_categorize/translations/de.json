@@ -97,5 +97,12 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "shopping_list": {
+        "name": "Einkaufsliste"
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import SOURCE_IMPORT
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import entity_registry as er
@@ -12,6 +13,8 @@ from .services import async_setup_services
 from .yaml_config import CONFIG_SCHEMA, DATA_YAML, YamlConfig
 
 __all__ = ["CONFIG_SCHEMA"]
+
+PLATFORMS = [Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -40,11 +43,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: GroceryConfigEntry) -> b
     coordinator = GroceryCoordinator(hass, entry, yaml.stores)
     await coordinator.async_load()
     entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: GroceryConfigEntry) -> bool:
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     await entry.runtime_data.async_flush()
     return True
 
